@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Muxabilityes Plugin — Redesigned UI</title>
+
+  <!-- Manrope font -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Colors */
+    :root {
+      --bg: #0F0F0F;
+      --white: #FFFFFF;
+      --gray-stroke: #A0A0A0;
+      --gray-fill: #616161;
+      --stroke-black: #292929;
+      --search-bar-color: #575757;
+      --white-5: rgba(255, 255, 255, 0.10);
+
+      --black-radial: radial-gradient(50% 50% at 50% 8.4%, #525252 0%, #000 100%);
+      --orange-radial: radial-gradient(50% 50% at 50% 8.4%, #FFA270 0%, #FA4C05 100%);
+      --green-radial: radial-gradient(50% 50% at 50% 8.4%, #9BFF9B 0%, #00B83A 100%);
+    }
+
+    /* Reset and base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      background-color: var(--bg);
+      font-family: 'Manrope', sans-serif;
+      color: var(--white);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-y: auto; /* main scroll only */
+    }
+
+    /* Container: plugin window */
+    .container {
+      width: 100%; /* plugin window width */
+      /*max-width: 882;  never overflow viewport */
+      margin: 0; /* center container */
+      padding: 0; /* no side padding */
+      overflow-x: hidden; /* prevent scroll inside */
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      width: 100%;
+      padding: 20px;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .header-left {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .logo-placeholder {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #111111, #222222);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 24px; /* h2 style */
+      font-weight: 500;
+      line-height: 30px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px; /* h4 style */
+      font-weight: 400;
+      line-height: 24px;
+      letter-spacing: 0;
+      color: var(--gray-fill);
+      margin: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* SEARCH */
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      box-sizing: border-box;
+    }
+
+    .search {
+      display: flex;
+      flex: 1; /* fill remaining space inside search-wrap */
+      height: 38px;
+      padding: 8px 12px;
+      align-items: center;
+      gap: 8px;
+      border-radius: 40px;
+      border: 1px solid var(--search-bar-color);
+      box-sizing: border-box;
+    }
+
+    .search input {
+      flex-grow: 1;
+      border: none;
+      background: transparent;
+      color: var(--search-bar-color) !important;
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px; /* h4-ish */
+      font-weight: 400;
+      line-height: 24px;
+      letter-spacing: 0;
+      outline: none;
+    }
+    
+    /* TABS SECTION */
+    .tabs-section {
+      display: flex;
+      padding: 20px;
+      align-items: flex-start;
+      gap: 8px;
+      align-self: stretch;
+      border-top: 1px solid var(--stroke-black);
+      border-bottom: 1px solid var(--stroke-black);
+      user-select: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .tab {
+      display: flex;
+      padding: 8px 20px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 33px;
+      border: 1px solid var(--gray-stroke);
+      background: transparent;
+      color: var(--white);
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px; /* h4 */
+      font-weight: 400;
+      line-height: 24px;
+      letter-spacing: 0;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .tab:hover {
+      background: var(--gray-fill);
+      border-color: var(--gray-stroke);
+      color: var(--white);
+    }
+
+    .tab.active {
+      background: var(--gray-fill);
+      border-color: var(--gray-stroke);
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    /* MAIN */
+    main.main {
+      display: flex;
+      padding: 32px 20px;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .section-heading {
+      font-family: 'Manrope', sans-serif;
+      font-size: 36px; /* h1 */
+      font-weight: 400;
+      line-height: 43.2px;
+      letter-spacing: -1.8px;
+      margin: 0;
+      user-select: none;
+      text-align: left; /* <-- added */
+      width: 100%;  
+    }
+
+    .section-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .section-heading {
+      flex: 1;
+      min-width: 0; /* allow heading to shrink if space is tight */
+    }
+    .design-count {
+      flex-shrink: 0; /* prevent count from shrinking */
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--gray-fill);
+    }
+    .design-count {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--white);
+    }
+
+    /* DESIGN CARDS CONTAINER */
+    .designs {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    /* DESIGN CARD */
+    .design-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%; /* instead of 842px */
+      max-width: 842px;
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #121212;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .design-card img.design-image {
+      height: 450px;
+      width: 100%;
+      object-fit: cover;
+      background-color: lightgray;
+      transition: transform 0.3s ease; /* smooth zoom */
+    }
+
+    /* .design-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+    } */
+
+    .design-card:hover img.design-image {
+      transform: scale(1.05); /* zoom in image only */
+    }
+
+    /* TITLE + CTA Overlay */
+    .card-overlay {
+      display: flex;
+      /* width: 100%; */
+      padding: 8px 16px;
+      justify-content: space-between;
+      align-items: center;
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      border-radius: 9.98px;
+      background: var(--white-5);
+      backdrop-filter: blur(10px);
+      color: var(--white);
+      user-select: none;
+    }
+
+    .design-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 18px; /* h2 */
+      font-weight: 500;
+      line-height: 30px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+
+    /* BUTTON */
+    .btn {
+      display: inline-flex;
+      padding: 8px 20px;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      border-radius: 5.32px;
+      border: none;
+      background: var(--black-radial);
+      color: var(--white);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px; /* h3 */
+      font-weight: 500;
+      line-height: 19.2px;
+      letter-spacing: -0.32px;
+      cursor: pointer;
+      user-select: none;
+      /* transition: background 0.3s ease; */
+      transition: background 0.6s ease-out, color 0.6s ease-out;    }
+
+    .btn:hover {
+      background: var(--orange-radial);
+    }
+
+    .btn .btn-icon {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Accessibility and misc */
+    input::placeholder {
+      color: var(--search-bar-color);
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="Muxabilityes UI freebies and components">
+
+    <!-- HEADER -->
+    <header class="header" role="banner" aria-label="Top header">
+      <div class="header-left">
+        <img src="https://cdn.statically.io/gh/MusabAlam/MUIs/main/Logo.png" 
+            alt="MUIs Logo" 
+            class="logo-image">
+      </div>
+
+      <div class="header-right">
+        <div class="search-wrap" role="search" aria-label="Search designs">
+          <div class="search" role="group" aria-label="Search input">
+            <img src="https://cdn.statically.io/gh/MusabAlam/MUIs/main/search_icon.png">
+            <input id="search" type="text" placeholder="Search ..." autocomplete="off" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TABS SECTION -->
+    <section class="tabs-section" role="region" aria-label="Categories">
+      <nav class="tabs" role="tablist" aria-label="Design categories">
+        <button class="tab active" data-cat="All" role="tab" aria-selected="true">All Designs</button>
+        <button class="tab" data-cat="Apps" role="tab" aria-selected="false">Apps</button>
+        <button class="tab" data-cat="Websites" role="tab" aria-selected="false">Websites</button>
+        <button class="tab" data-cat="Dashboards" role="tab" aria-selected="false">Dashboards</button>
+        <button class="tab" data-cat="Mockups" role="tab" aria-selected="false">Mockups</button>
+        <button class="tab" data-cat="Premium" role="tab" aria-selected="false">Premium</button>
+        <button class="tab" data-cat="Others" role="tab" aria-selected="false">Others</button>
+      </nav>
+    </section>
+
+    <!-- MAIN -->
+    <main class="main" role="main">
+      <div class="section-header">
+        <h1 class="section-heading" id="section-heading">All Designs</h1>
+        <span class="design-count" id="design-count">0 Components</span>
+      </div>
+      <!-- <h1 class="section-heading" id="section-heading">All Designs</h1> -->
+      <div class="designs" id="designs" aria-live="polite"></div>
+    </main>
+
+  </div>
+
+  <script>
+        // 💡 ACTION REQUIRED: Update this with your Lemon Squeezy store domain!
+        const LEMON_SQUEEZY_STORE_DOMAIN = 'store.musabalam.com'; // e.g., 'muisdesigns.lemonsqueezy.com'
+        
+        // --- PAYMENT POLLING SETUP ---
+        // 🚨 ACTION REQUIRED: REPLACE this with the actual URL to your secure server endpoint 
+        // that checks payment status based on a transactionId.
+        const PAYMENT_STATUS_ENDPOINT = 'YOUR_SERVER_ENDPOINT/api/v1/payment/status'; 
+
+        let pollInterval = null;
+        let currentTransactionId = null;
+
+        /**
+         * Clears the polling interval and notifies the main thread of cancellation.
+         */
+        function stopPolling() {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+                console.log('Polling stopped.');
+            }
+        }
+
+        /**
+         * Notifies the main thread of cancellation and cleans up.
+         */
+        function cancelPolling() {
+            stopPolling();
+            if (currentTransactionId) {
+                // Send CANCEL_POLLING back to code.js
+                parent.postMessage({ pluginMessage: { type: 'CANCEL_POLLING' } }, '*');
+                currentTransactionId = null;
+            }
+        }
+
+        /**
+         * Starts the polling mechanism to check the external server for payment confirmation.
+         * @param {string} transactionId The unique ID to check against the server.
+         */
+        function startPolling(transactionId) {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+            }
+
+            currentTransactionId = transactionId;
+            console.log(`Polling started for transaction: ${transactionId}`);
+
+            // Immediately run the first check, then set the interval for subsequent checks (every 3 seconds)
+            checkPaymentStatus(); 
+            pollInterval = setInterval(checkPaymentStatus, 3000); 
+
+            // Set a hard timeout (e.g., 5 minutes = 300,000 ms)
+            setTimeout(cancelPolling, 300000); 
+        }
+
+        /**
+         * Fetches the payment status from the backend server.
+         */
+        async function checkPaymentStatus() {
+            if (!currentTransactionId) {
+                stopPolling();
+                return;
+            }
+            
+            // Safety check for the placeholder URL
+            if (PAYMENT_STATUS_ENDPOINT.includes('YOUR_SERVER_ENDPOINT')) {
+                console.error("ERROR: PAYMENT_STATUS_ENDPOINT is a placeholder. Polling aborted.");
+                stopPolling();
+                return;
+            }
+
+            const url = `${PAYMENT_STATUS_ENDPOINT}?transactionId=${currentTransactionId}`;
+
+            try {
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // IMPORTANT: Checks for the successful payment status
+                if (data.isPaid === true) {
+                    stopPolling();
+                    
+                    // Send the success message *with* the received transaction ID for verification
+                    parent.postMessage({ 
+                        pluginMessage: { 
+                            type: 'PAYMENT_SUCCESS', 
+                            paidTransactionId: data.paidTransactionId 
+                        } 
+                    }, '*');
+
+                    console.log("Payment confirmed. Notifying main thread.");
+                }
+
+            } catch (error) {
+                console.error('Polling error:', error);
+                // Do not stop polling on a temporary fetch error
+            }
+        }
+        // --- END PAYMENT POLLING SETUP ---
+
+
+        // NOTE: The PRODUCT ID is now included in the component data below!
+        const components = [
+            { name: "Branding Agency - Hero", category: "Websites", key: "d2ccff72f474fef7d9b844ec87730a0ade4f2722", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1.png", isPremium: false },
+            { name: "Architecture Agency - Hero", category: "Websites", key: "b4f2e2ec87e5f5412471620a1b92649357cfcf40", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/2.png", isPremium: false },
+            { name: "Travel Agency - Hero", category: "Websites", key: "f6b57c467a84d8393e11ae86130e4663ad755ccf", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/3.png", isPremium: false },
+            { name: "AI Image Generator - Hero", category: "Websites", key: "2e7da073dc1fbcdab6bc48c34017d0df9f5eca77", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/4.png", isPremium: false },
+            { name: "AI Chatbot - Hero", category: "Websites", key: "23d0baae2a8367abd235ce3bcbf43941a4f0ede4", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/5.png", isPremium: false },
+            { name: "Renovation Website - Hero", category: "Websites", key: "6c1a67b0e09a978b7fbc929168b9ded43a4c94fd", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/6.png", isPremium: false },
+            { name: "Marketing Agency - Hero", category: "Websites", key: "af9fcb6bbe26700e56ad9918dee3daf5130f5e1c", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/7.png", isPremium: false },
+            { name: "SAAS - Hero", category: "Websites", key: "e867378d0f840cd70d2cb4e309a989326251eb5b", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/8.png", isPremium: false },
+            { name: "NFT Website - Hero", category: "Websites", key: "5243916604fb4565069a3b1ced46d356e9609799", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/9.png", isPremium: false },
+            { name: "Fitness Webiste - Hero", category: "Websites", key: "eb730f185202ce5686aab401a8700b043d1848cd", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/10.png", isPremium: false },
+            { name: "Marketing Agency - Hero", category: "Websites", key: "53eff4defb1d9c95466f7a1ff684de9e881f9642", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/11.png", isPremium: false },
+            { name: "Home Renovation Website - Hero", category: "Websites", key: "9dd8ca75be5f75491d1853208d7350681a08a844", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/12.png", isPremium: false },
+            { name: "NFT Website - Hero", category: "Websites", key: "aaa256715fa3c07fb1607e9e40931ecb3e476700", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/13.png", isPremium: false },
+            { name: "Music Artist Portfolio - Hero", category: "Websites", key: "9c3356b5bfb8303edef90490af7be813d9a89f1f", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/14.png", isPremium: false },
+            { name: "Beauty Spa Website - Hero", category: "Websites", key: "1dd0a27a6d664ce1342a0905abf9cda64e25b4c4", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/15.png", isPremium: false },
+            { name: "Astrological AI Website - Hero", category: "Websites", key: "3e59298da5ea1f522a29c6ce77f0c34edbfb75db", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/16.png", isPremium: false },
+            { name: "Creative Agnecy - Hero", category: "Websites", key: "0832aabca93dbcdb03c9469a139c15780ef64b97", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/17.png", isPremium: false },
+            { name: "Architecture Webiste - Hero", category: "Websites", key: "b3d2d00e56c46c680e8f9f1cadf7e16862c1d81b", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/18.png", isPremium: false },
+            { name: "Restaurant Webiste - Hero", category: "Websites", key: "cfdbb508ae8e78bb4c85ff956cdfa841e86c6744", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/19.png", isPremium: false },
+            
+            { name: "Oranic Shop - Hero", category: "Websites", key: "9fae2b7e8ad64df9ac88dc5d25192c39c02b1225", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1925.png", isPremium: false },
+            { name: "Fashion Website - Hero", category: "Websites", key: "3acb8caf4700865ad4ef865263b7e336f12e1ea2", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1926.png", isPremium: false },
+            { name: "Podcast Website - Hero", category: "Websites", key: "1049cc02bb60c5c64fa54843e26681448d99772f", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1927.png", isPremium: false },
+            { name: "Content Creator Website - Hero", category: "Websites", key: "e37dd72a1f270d2a15d60f88d06b1e922c403c80", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1928.png", isPremium: false },
+            { name: "News Website - Hero", category: "Websites", key: "3b1e2daf540e1d368376e59fc65562d9c85121cb", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1929.png", isPremium: false },
+            { name: "Task Manager - Hero", category: "Websites", key: "3ff2e1dc043d0018ba31466a2e251e18bf76477f", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1930.png", isPremium: false },
+            { name: "Vehicle Booking- Hero", category: "Websites", key: "cb39e5c0bb438a23490871db1baf73ec546b4bdd", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1931.png", isPremium: false },
+            { name: "Sushi Website - Hero", category: "Websites", key: "f5c4321509279b33e43600b293f0f18f6e78c67f", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1932.png", isPremium: false },
+
+            { name: "Color Adaptive Onboarding Screens", category: "Apps", key: "3a4e22a5b006b56a4cafbe39f318c6808539ecfb", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/28.png", isPremium: false },
+            { name: "Mobile Banking App", category: "Apps", key: "ad122cf4829541ec7d1103e9015a5b9fe22a6376", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/21.png", isPremium: false },
+            { name: "File Manager App", category: "Apps", key: "9055fc9319828f46422969b9584822b49144b35b", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/22.png", isPremium: false },
+
+            { name: "Social Gaming App", category: "Apps", key: "a7128e64d9417c33afcfb3319133cf6e0af0cd17", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1935.png", isPremium: false },
+
+            { name: "POS for Cashier", category: "Dashboards", key: "f865e8930774fb304c6a34ac3229ff98fcac8ef9", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/23.png", isPremium: false },
+            { name: "Calendar Dashboard", category: "Dashboards", key: "0881b00fbba275f6f02d7813526c1d8c9e365b63", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/24.png", isPremium: false },
+            
+            // --- PREMIUM COMPONENTS (MUST ADD UNIQUE productId HERE) ---
+            { 
+                name: "Wide Angle MacBook Mockup", 
+                category: "Mockups", 
+                key: "7d44325ec856d6ad96d2b819e753e5d6e6578999", 
+                img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/25.png", 
+                isPremium: true, 
+                productId: 'f6a2661f-d96b-4b8b-b58b-064d9a10603b' // 💡 REPLACE WITH ACTUAL PRODUCT ID
+            },
+            { 
+                name: "144 Social Media Icons & Logos", 
+                category: "Others", 
+                key: "f404769bffd93d8ec95f78c2aeda979619225254", 
+                img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/27.png", 
+                isPremium: true,
+                productId: '615276' // 💡 REPLACE WITH ACTUAL PRODUCT ID
+            },
+            { 
+                name: "3d Loop Shape", 
+                category: "Others", 
+                key: "7c3cbb7184bce9d977f19138f0159a62a2d5750f", 
+                img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/29.png", 
+                isPremium: true, 
+                productId: '615276' // 💡 REPLACE WITH ACTUAL PRODUCT ID
+            },
+            { 
+                name: "MacBook Mockup", 
+                category: "Mockups", 
+                key: "d1b988a7a806519fcd70acba3d304da1de4aa05c", 
+                img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/30.png", 
+                isPremium: true, 
+                productId: '615276' // 💡 REPLACE WITH ACTUAL PRODUCT ID
+            },
+            // --- PREMIUM COMPONENTS END HERE ---
+
+
+            { name: "Vectoriezed World Map", category: "Others", key: "8cdd959f995f239d583e76db724b56bdb993d394", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1933.png", isPremium: false },
+            { name: "Sankey Diagrams - 3 Variations", category: "Others", key: "763d22ffb709a517da37f859ee48c108b225a500", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1934.png", isPremium: false },
+
+            { name: "Mobile Editable Mockup", category: "Mockups", key: "c67d2c32e47d281d6e4d51d92873c43aa62efb3c", img: "https://cdn.statically.io/gh/MusabAlam/MUIs/main/1936.png", isPremium: false },
+        ];
+
+
+        // ------------------------------------
+        // START: CHECKOUT & IMPORT LOGIC (Global functions)
+        // ------------------------------------
+
+        // Generates the public checkout URL using the SPECIFIC product ID
+        function getCheckoutUrl(productId) {
+            if (!productId) {
+                console.error("Missing Product ID for checkout.");
+                return `https://${LEMON_SQUEEZY_STORE_DOMAIN}`; // Fallback to store page
+            }
+            // Use the product ID to create a direct checkout link
+            return `https://${LEMON_SQUEEZY_STORE_DOMAIN}/checkout/buy/${productId}`;
+        }
+
+        // Function to send the checkout URL to code.js to open externally
+        function openCheckout(item) {
+            const url = getCheckoutUrl(item.productId);
+            console.log('Attempting to open checkout URL:', url);
+            
+            if (window.parent && window.parent.postMessage) {
+                // Send a message to the parent frame to open the URL externally
+                window.parent.postMessage({ 
+                    pluginMessage: { 
+                        type: 'OPEN_URL', 
+                        url: url
+                    } 
+                }, '*');
+                
+                // NOTE: code.js now handles the START_POLLING message immediately after OPEN_URL
+            } else {
+                // Fallback if running outside of plugin environment (e.g., in a browser)
+                console.warn('Not in a plugin environment. URL:', url);
+            }
+        }
+        
+        // Function to trigger the Figma/Canvas import action
+        function importDesign(item) {
+            console.log('Attempting to import design:', item.name);
+            if (window.parent && window.parent.postMessage) {
+                window.parent.postMessage({ pluginMessage: { type: 'import-design', key: item.key } }, '*');
+            } else {
+                console.warn('Not in a plugin environment. Import Key:', item.key);
+            }
+        }
+
+        // ------------------------------------
+        // END: CHECKOUT & IMPORT LOGIC
+        // ------------------------------------
+
+
+        // --- Message Listener from code.js (Global) ---
+        onmessage = (event) => {
+            const msg = event.data.pluginMessage;
+            
+            if (msg.type === 'START_POLLING' && msg.transactionId) {
+                startPolling(msg.transactionId);
+                // In a real app, you would show a "Waiting for payment confirmation..." modal here.
+            }
+            
+            // Add other message handlers for the UI here (e.g., import-design feedback)
+        };
+        // --------------------------------------
+
+        
+        // --- DOM MANIPULATION AND EVENT BINDING (Wrapped in window.onload) ---
+
+        window.onload = function() {
+            // Retrieve DOM elements
+            const designsEl = document.getElementById('designs');
+            const headingEl = document.getElementById('section-heading');
+            const tabs = Array.from(document.querySelectorAll('.tab'));
+            const searchInput = document.getElementById('search');
+
+            // Ensure we have the necessary elements before proceeding
+            if (!designsEl || !headingEl || !searchInput) {
+                console.error("Critical DOM element(s) missing: designs, section-heading, or search.");
+                return;
+            }
+
+            // Define functions that rely on the retrieved DOM elements
+            function createDesignCard(item) {
+                const card = document.createElement('div');
+                card.className = 'design-card';
+                card.setAttribute('data-category', item.category);
+                card.title = item.name;
+
+                const img = document.createElement('img');
+                img.className = 'design-image';
+                img.src = item.img;
+                img.alt = `${item.name} screenshot`;
+                img.loading = 'lazy';
+                // Fallback if image fails to load
+                img.onerror = () => { img.style.backgroundColor = '#444'; img.style.opacity = '0.5'; };
+
+                const overlay = document.createElement('div');
+                overlay.className = 'card-overlay';
+
+                const title = document.createElement('div');
+                title.className = 'design-title';
+                title.textContent = item.name;
+                
+                // ADDED: Premium badge for the title
+                if (item.isPremium) {
+                    const badge = document.createElement('span');
+                    badge.className = 'premium-badge';
+                    badge.textContent = 'PRO';
+                    title.appendChild(badge);
+                }
+
+                const actions = document.createElement('div');
+                actions.className = 'design-actions';
+
+                const importBtn = document.createElement('button');
+                importBtn.className = 'btn';
+                importBtn.textContent = item.isPremium ? 'Get Premium' : 'Import'; 
+
+                // ADDED: Set premium style
+                if (item.isPremium) {
+                    importBtn.classList.add('premium-btn');
+                }
+              
+                // BUTTON CLICK HANDLER: Stops propagation and executes checkout/import
+                importBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    if (item.isPremium) {
+                        openCheckout(item); 
+                    } else {
+                        importDesign(item);
+                    }
+                });
+              
+                // FULL CARD CLICK HANDLER: Same action as the button
+                card.addEventListener('click', () => {
+                    if (item.isPremium) {
+                        openCheckout(item); 
+                    } else {
+                        importDesign(item);
+                    }
+                });
+
+                actions.appendChild(importBtn);
+                overlay.appendChild(title);
+                overlay.appendChild(actions);
+
+                card.appendChild(img);
+                card.appendChild(overlay);
+
+                return card;
+            }
+
+
+            function renderList(list) {
+                designsEl.innerHTML = '';
+                document.getElementById('design-count').textContent = `${list.length} Components`;
+
+                if (!list.length) {
+                    const empty = document.createElement('div');
+                    empty.style.color = 'var(--gray-fill)';
+                    empty.style.padding = '40px';
+                    empty.textContent = 'No designs found for this filter.';
+                    designsEl.appendChild(empty);
+                    return;
+                }
+                list.forEach(i => designsEl.appendChild(createDesignCard(i)));
+            }
+
+            function filterAndRender() {
+                const q = (searchInput.value || '').trim().toLowerCase();
+                // We use document.querySelector for the active tab to find the currently active element safely.
+                const activeTabEl = document.querySelector('.tab.active');
+                const activeTab = activeTabEl ? activeTabEl.dataset.cat : 'All';
+                
+                const filtered = components.filter(c => {
+                    const nameMatches = q === '' || c.name.toLowerCase().includes(q);
+
+                    let categoryMatches = false;
+                    
+                    if (activeTab === 'All') {
+                        categoryMatches = true;
+                    } else if (activeTab === 'Premium') {
+                        categoryMatches = c.isPremium;
+                    } else {
+                        // Match the specific category (and exclude premium from non-premium categories)
+                        categoryMatches = c.category === activeTab && !c.isPremium;
+                    }
+                    
+                    return categoryMatches && nameMatches;
+                });
+                
+                headingEl.textContent = activeTab === 'All' ? 'All Designs' : (activeTab === 'Premium' ? 'Premium Designs' : activeTab + ' Designs');
+                renderList(filtered);
+            }
+
+
+            // --- Event Binding ---
+            tabs.forEach(t => {
+                t.addEventListener('click', (e) => {
+                    tabs.forEach(x => {
+                        x.classList.remove('active');
+                        x.setAttribute('aria-selected', 'false');
+                    });
+                    e.currentTarget.classList.add('active');
+                    e.currentTarget.setAttribute('aria-selected', 'true');
+                    filterAndRender();
+                });
+            });
+
+            searchInput.addEventListener('input', filterAndRender);
+
+            // Initial render
+            filterAndRender(); 
+        }
+    </script>
+</body>
+</html>

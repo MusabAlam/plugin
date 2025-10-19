@@ -1,0 +1,16 @@
+{
+  "name": "MUIs",
+  "id": "1537195919021020821",
+  "api": "1.0.0",
+  "editorType": ["figma", "figjam"],
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+    "https://cdn.statically.io",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com",
+    "https://store.musabalam.com"]
+  }
+}
